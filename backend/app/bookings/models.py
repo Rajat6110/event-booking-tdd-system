@@ -5,10 +5,11 @@ from decimal import Decimal
 from enum import StrEnum
 
 from sqlalchemy import CheckConstraint, ForeignKey, Numeric, String
-from sqlalchemy.orm import Mapped, mapped_column
+from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.core.database import Base
 from app.core.time import UTCDateTime, utc_now
+from app.events.models import Event
 
 
 class BookingStatus(StrEnum):
@@ -40,3 +41,5 @@ class Booking(Base):
     status: Mapped[str] = mapped_column(String(20), default=BookingStatus.CONFIRMED)
     booked_at: Mapped[datetime] = mapped_column(UTCDateTime, default=utc_now)
     cancelled_at: Mapped[datetime | None] = mapped_column(UTCDateTime, default=None)
+
+    event: Mapped[Event] = relationship()

@@ -6,6 +6,8 @@ from typing import Annotated
 
 from pydantic import BaseModel, ConfigDict, Field, StrictInt
 
+from app.events.schemas import EventOut
+
 
 class BookingRequest(BaseModel):
     # Strict: "2", 2.5 and true are rejected instead of being quietly converted.
@@ -24,3 +26,4 @@ class BookingOut(BaseModel):
     status: str
     booked_at: datetime
     cancelled_at: datetime | None
+    event: EventOut
