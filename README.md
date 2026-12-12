@@ -4,6 +4,8 @@ A full-stack ticket booking app for concerts, conferences, sports and theatre, b
 
 Fans register, browse and search upcoming events, book tickets and cancel them until the event starts. Admins create, edit and delete events and add seats. The backend enforces every rule, including concurrency: two people can't buy the last seat, and a booking can't be cancelled twice.
 
+**Live demo:** https://stub-event-booking-bsdm.onrender.com (free plan, so the first load after idle takes about a minute)
+
 ![Discover page](docs/screenshots/discover.webp)
 
 - **Backend:** Python 3.13, FastAPI, SQLAlchemy 2, SQLite, JWT (PyJWT), Argon2 password hashing (pwdlib), pytest
@@ -185,7 +187,7 @@ The app deploys as one Render web service from `render.yaml`. The Docker image b
 
 It runs on Render's free plan, so it sleeps after 15 idle minutes (the first request takes about a minute), and the SQLite file starts empty on every start. `scripts/seed_demo.py` runs on each start to recreate the admin and the demo events, so the demo always opens with clean data, and bookings made there don't last.
 
-Live demo: _link added after the first deploy_
+Live demo: **https://stub-event-booking-bsdm.onrender.com**. If it has been idle, the first page load takes about a minute while the service wakes up.
 
 ## Known limitations
 
