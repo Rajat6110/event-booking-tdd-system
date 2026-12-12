@@ -54,3 +54,17 @@ def client(session_factory):
     with TestClient(app) as test_client:
         yield test_client
     app.dependency_overrides.clear()
+
+
+@pytest.fixture
+def register_and_login(client):
+    """Returns a helper that signs up a user, logs in, and gives back the login
+    response plus ready-to-use Authorization headers."""
+
+    def _register_and_login(email="asha@example.com", password="s3cret-pass", name="Asha"):
+        client.post("/api/auth/register", json={"name": name, "email": email, "password": password})
+        login = client.post("/api/auth/login", json={"email": email, "password": password}).json()
+        login["headers"] = {"Authorization": f"Bearer {login['access_token']}"}
+        return login
+
+    return _register_and_login

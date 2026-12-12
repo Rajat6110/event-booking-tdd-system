@@ -11,16 +11,10 @@ from app.core.time import utc_now
 ME_URL = "/api/auth/me"
 
 
-def _register_and_login(client, email="asha@example.com", password="s3cret-pass"):
-    client.post("/api/auth/register", json={"name": "Asha", "email": email, "password": password})
-    response = client.post("/api/auth/login", json={"email": email, "password": password})
-    return response.json()
+def test_me_returns_the_logged_in_user(client, register_and_login):
+    login = register_and_login()
 
-
-def test_me_returns_the_logged_in_user(client):
-    login = _register_and_login(client)
-
-    response = client.get(ME_URL, headers={"Authorization": f"Bearer {login['access_token']}"})
+    response = client.get(ME_URL, headers=login["headers"])
 
     assert response.status_code == 200
     assert response.json() == login["user"]
@@ -47,8 +41,8 @@ def test_no_token_returns_401(client):
     ],
     ids=["garbage", "expired", "wrong-signature", "unknown-user"],
 )
-def test_bad_tokens_return_401_with_a_clear_message(client, token):
-    _register_and_login(client)
+def test_bad_tokens_return_401_with_a_clear_message(client, register_and_login, token):
+    register_and_login()
 
     response = client.get(ME_URL, headers={"Authorization": f"Bearer {token}"})
 

@@ -31,14 +31,8 @@ def guarded_client(client):
     return TestClient(test_app)
 
 
-def _register_and_login(client, email="asha@example.com", password="s3cret-pass"):
-    client.post("/api/auth/register", json={"name": "Asha", "email": email, "password": password})
-    response = client.post("/api/auth/login", json={"email": email, "password": password})
-    return {"Authorization": f"Bearer {response.json()['access_token']}"}
-
-
-def test_normal_user_gets_403(client, guarded_client):
-    headers = _register_and_login(client)
+def test_normal_user_gets_403(guarded_client, register_and_login):
+    headers = register_and_login()["headers"]
 
     response = guarded_client.get("/admin-only", headers=headers)
 
@@ -46,8 +40,8 @@ def test_normal_user_gets_403(client, guarded_client):
     assert response.json() == {"detail": "Admin access required"}
 
 
-def test_admin_gets_through(client, guarded_client, db_session):
-    headers = _register_and_login(client)
+def test_admin_gets_through(guarded_client, register_and_login, db_session):
+    headers = register_and_login()["headers"]
     db_session.execute(update(User).values(role="admin"))
     db_session.commit()
 
