@@ -54,3 +54,19 @@ def test_no_token_gets_401_not_403(guarded_client):
     response = guarded_client.get("/admin-only")
 
     assert response.status_code == 401
+
+
+def test_admin_created_by_create_admin_user_can_log_in_and_pass(client, guarded_client, db_session):
+    from app.auth.service import create_admin_user
+
+    create_admin_user(db_session, name="Root", email="root@example.com", password="adm1n-pass")
+    login = client.post(
+        "/api/auth/login", json={"email": "root@example.com", "password": "adm1n-pass"}
+    ).json()
+
+    response = guarded_client.get(
+        "/admin-only", headers={"Authorization": f"Bearer {login['access_token']}"}
+    )
+
+    assert login["user"]["role"] == "admin"
+    assert response.status_code == 200
