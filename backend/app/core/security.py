@@ -25,3 +25,9 @@ def create_access_token(subject: str) -> str:
     expires_at = utc_now() + timedelta(minutes=settings.access_token_expire_minutes)
     claims = {"sub": subject, "exp": expires_at}
     return jwt.encode(claims, settings.jwt_secret_key, algorithm=settings.jwt_algorithm)
+
+
+def decode_access_token(token: str) -> str:
+    """Return the user id stored in a login token."""
+    claims = jwt.decode(token, settings.jwt_secret_key, algorithms=[settings.jwt_algorithm])
+    return claims["sub"]

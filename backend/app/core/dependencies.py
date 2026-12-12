@@ -1,0 +1,20 @@
+"""Reusable gatekeepers that FastAPI runs before a route."""
+
+from fastapi import Depends
+from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
+from sqlalchemy.orm import Session
+
+from app.auth.models import User
+from app.core.database import get_db
+from app.core.security import decode_access_token
+
+_bearer = HTTPBearer()
+
+
+def get_current_user(
+    credentials: HTTPAuthorizationCredentials = Depends(_bearer),
+    db: Session = Depends(get_db),
+) -> User:
+    """Must be logged in: turns the Bearer token into the matching user."""
+    user_id = decode_access_token(credentials.credentials)
+    return db.get(User, int(user_id))
