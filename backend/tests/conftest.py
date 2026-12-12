@@ -116,3 +116,13 @@ def make_event(db_session):
         return event
 
     return _make_event
+
+
+@pytest.fixture
+def book(client):
+    """Returns a helper that books tickets through the API and returns the response."""
+
+    def _book(headers, event_id, tickets=1):
+        return client.post(f"/api/events/{event_id}/book", json={"tickets": tickets}, headers=headers)
+
+    return _book
