@@ -3,7 +3,7 @@
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from app.core.errors import ConflictError
+from app.core.errors import ConflictError, NotFoundError
 from app.core.time import utc_now
 from app.events.models import Event
 from app.events.schemas import EventCreate
@@ -26,3 +26,10 @@ def list_upcoming_events(db: Session) -> list[Event]:
     """Events that have not started yet, soonest first."""
     query = select(Event).where(Event.starts_at > utc_now()).order_by(Event.starts_at)
     return list(db.scalars(query))
+
+
+def get_event(db: Session, event_id: int) -> Event:
+    event = db.get(Event, event_id)
+    if event is None:
+        raise NotFoundError("Event not found")
+    return event

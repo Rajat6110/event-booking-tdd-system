@@ -28,3 +28,9 @@ class ForbiddenError(AppError):
     """The caller is logged in but not allowed to do this."""
 
     status_code = 403
+
+
+class NotFoundError(AppError):
+    """The requested item does not exist."""
+
+    status_code = 404

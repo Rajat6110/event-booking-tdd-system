@@ -24,3 +24,8 @@ def create_event(
 @router.get("", response_model=list[EventOut])
 def list_events(db: Session = Depends(get_db), _user: User = Depends(get_current_user)):
     return service.list_upcoming_events(db)
+
+
+@router.get("/{event_id}", response_model=EventOut)
+def get_event(event_id: int, db: Session = Depends(get_db), _user: User = Depends(get_current_user)):
+    return service.get_event(db, event_id)
