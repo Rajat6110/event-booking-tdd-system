@@ -165,7 +165,7 @@ frontend/
     lib/         money (paise maths), dates, booking rules, filters, form rules
   e2e/           Playwright tests
 docs/            test report and screenshots
-prompts/         AI session exports
+prompts/         AI session transcript
 Dockerfile, render.yaml   one-service deployment
 ```
 
@@ -221,4 +221,4 @@ Working with an AI pair kept the TDD discipline strict instead of loosening it. 
 
 ### Prompts
 
-Every AI session is exported, unedited, in [`prompts/`](prompts/). Only credentials, personal details and local paths are redacted.
+The full AI conversation is in [`prompts/prompts.md`](prompts/prompts.md). The claude.ai project used for this work had no session export, so the file was compiled from the project's message record: every message, word for word and in time order. Only emails, private links, account ids and local paths are redacted, and the file's header explains exactly what was left out.
