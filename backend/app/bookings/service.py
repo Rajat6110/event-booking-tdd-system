@@ -11,13 +11,13 @@ from app.events.models import Event
 from app.events.service import get_event
 
 
-def book_tickets(db: Session, user: User, event_id: int, tickets: int) -> Booking:
-    event = get_event(db, event_id)
-    if event.starts_at <= utc_now():
-        raise ConflictError("Event has already started")
-    # Take the seats with ONE conditional UPDATE. The database checks "enough
-    # seats?" and subtracts in a single step, so two requests cannot both take
-    # the last seat. If no row changed, there were not enough seats.
+def _take_seats(db: Session, event: Event, tickets: int) -> None:
+    """Subtract seats with ONE conditional UPDATE, or raise ConflictError.
+
+    The database checks "enough seats?" and subtracts in a single step, so two
+    requests cannot both take the last seat. If no row changed, there were not
+    enough seats, and nothing was changed.
+    """
     taken = db.execute(
         update(Event)
         .where(Event.id == event.id, Event.seats_available >= tickets)
@@ -27,6 +27,14 @@ def book_tickets(db: Session, user: User, event_id: int, tickets: int) -> Bookin
         db.rollback()
         db.refresh(event)
         raise ConflictError(f"Not enough seats: only {event.seats_available} left")
+
+
+def book_tickets(db: Session, user: User, event_id: int, tickets: int) -> Booking:
+    """Book tickets for a user. The seat change and the booking are saved together."""
+    event = get_event(db, event_id)
+    if event.starts_at <= utc_now():
+        raise ConflictError("Event has already started")
+    _take_seats(db, event, tickets)
     booking = Booking(
         user_id=user.id,
         event_id=event.id,
