@@ -11,6 +11,10 @@ from app.core.security import create_access_token, hash_password, verify_passwor
 EMAIL_TAKEN = "Email is already registered"
 BAD_LOGIN = "Incorrect email or password"
 
+# Checked when the email is unknown, so that path costs the same Argon2 work as
+# a wrong password and response times do not reveal which emails exist.
+_DUMMY_HASH = hash_password("dummy-password-never-matches-a-real-login")
+
 
 def _create_user(db: Session, name: str, email: str, password: str, role: str) -> User:
     if db.scalar(select(User).where(User.email == email)) is not None:
@@ -30,7 +34,9 @@ def register_user(db: Session, data: UserCreate) -> User:
 
 def login(db: Session, data: LoginRequest) -> tuple[str, User]:
     user = db.scalar(select(User).where(User.email == data.email))
-    if user is None or not verify_password(data.password, user.hashed_password):
+    hashed_password = user.hashed_password if user is not None else _DUMMY_HASH
+    password_ok = verify_password(data.password, hashed_password)
+    if user is None or not password_ok:
         raise UnauthorizedError(BAD_LOGIN)
     return create_access_token(str(user.id)), user
 
