@@ -1,3 +1,4 @@
+import { AnimatePresence, m } from 'motion/react'
 import { useCallback, useState } from 'react'
 import { Link } from 'react-router'
 import { cancelBooking, myBookings } from '../api/bookings'
@@ -6,6 +7,7 @@ import { EmptyState, ErrorState, RowSkeletons } from '../components/States'
 import Toast from '../components/Toast'
 import { useAsync } from '../hooks/useAsync'
 import { useNow } from '../hooks/useNow'
+import { EASE_OUT } from '../lib/motion'
 
 const VIEWS = [
   ['all', 'All'],
@@ -48,7 +50,7 @@ export default function MyBookingsPage() {
           </EmptyState>
         </div>
       ) : (
-        <>
+        <div className="fade-in">
           <div role="group" aria-label="Show" className="mt-6 flex gap-2">
             {VIEWS.map(([key, label]) => {
               const n = key === 'all' ? list.length : list.filter((b) => b.status === key).length
@@ -63,14 +65,24 @@ export default function MyBookingsPage() {
             <p className="mt-8 text-muted">No {view} bookings.</p>
           ) : (
             <ul className="mt-6 space-y-4">
-              {shown.map((b) => (
-                <li key={b.id}>
-                  <BookingCard booking={b} now={now} onCancel={cancel} />
-                </li>
-              ))}
+              <AnimatePresence mode="popLayout" initial={false}>
+                {shown.map((b, i) => (
+                  <m.li
+                    key={b.id}
+                    layout
+                    initial={{ opacity: 0, y: 24 }}
+                    whileInView={{ opacity: 1, y: 0 }}
+                    viewport={{ once: true }}
+                    exit={{ opacity: 0, scale: 0.98, transition: { duration: 0.18 } }}
+                    transition={{ duration: 0.5, delay: Math.min(i, 4) * 0.06, ease: EASE_OUT, layout: { duration: 0.4, ease: EASE_OUT } }}
+                  >
+                    <BookingCard booking={b} now={now} onCancel={cancel} />
+                  </m.li>
+                ))}
+              </AnimatePresence>
             </ul>
           )}
-        </>
+        </div>
       )}
       <Toast message={toast} onDone={clearToast} />
     </main>

@@ -1,41 +1,74 @@
+import { m } from 'motion/react'
 import { useCallback, useState } from 'react'
 import { Link, useParams } from 'react-router'
 import { bookEvent, getEvent } from '../api/events'
 import BookingPanel from '../components/BookingPanel'
+import Reveal from '../components/Reveal'
 import { EmptyState, ErrorState } from '../components/States'
 import { useAsync } from '../hooks/useAsync'
 import { useNow } from '../hooks/useNow'
 import { formatLongDate, formatTime } from '../lib/dates'
 import { bookingBlockReason } from '../lib/eventStatus'
 import { CATEGORY_LABELS, imageForEvent } from '../lib/images'
+import { EASE_OUT } from '../lib/motion'
 import { formatRupees } from '../lib/money'
 
+const step = (i) => ({
+  initial: { opacity: 0, y: 10 },
+  animate: { opacity: 1, y: 0 },
+  transition: { duration: 0.45, delay: 0.35 + i * 0.08, ease: EASE_OUT },
+})
+
+// The ticket "prints" from the top, a check mark draws itself, then the
+// details settle in one after another.
 function Confirmation({ booking, onAgain }) {
   return (
-    <section aria-labelledby="confirmed" className="print-in booking-panel">
-      <p className="status status-confirmed">Confirmed</p>
+    <m.section
+      aria-labelledby="confirmed"
+      className="booking-panel"
+      initial={{ clipPath: 'inset(0 0 100% 0)', y: -12 }}
+      animate={{ clipPath: 'inset(0 0 0% 0)', y: 0 }}
+      transition={{ duration: 0.7, ease: EASE_OUT }}
+    >
+      <div className="flex items-center gap-3">
+        <svg viewBox="0 0 40 40" className="h-10 w-10" aria-hidden="true">
+          <circle cx="20" cy="20" r="20" fill="#e2f3ea" />
+          <m.path
+            d="M12 20.5l5.5 5.5L28.5 15"
+            fill="none"
+            stroke="var(--color-success)"
+            strokeWidth="3.5"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            initial={{ pathLength: 0 }}
+            animate={{ pathLength: 1 }}
+            transition={{ duration: 0.5, delay: 0.45, ease: EASE_OUT }}
+          />
+        </svg>
+        <p className="status status-confirmed">Confirmed</p>
+      </div>
       <h2 id="confirmed" className="mt-3 font-display text-4xl font-extrabold" tabIndex={-1} ref={(el) => el?.focus()}>
         You’re going.
       </h2>
-      <p className="mt-2 text-muted">
+      <m.p className="mt-2 text-muted" {...step(0)}>
         {booking.tickets === 1 ? '1 ticket' : `${booking.tickets} tickets`} for {booking.event.name}.
-      </p>
+      </m.p>
       <div className="perforation my-5" style={{ marginInline: -10 }} aria-hidden="true" />
-      <dl className="grid grid-cols-2 gap-y-2 text-sm">
+      <m.dl className="grid grid-cols-2 gap-y-2 text-sm" {...step(1)}>
         <dt className="text-muted">Booking number</dt>
         <dd className="tabular text-right font-semibold">#{booking.id}</dd>
         <dt className="text-muted">Total paid</dt>
         <dd className="tabular text-right font-semibold">{formatRupees(booking.total_price)}</dd>
-      </dl>
-      <div className="mt-6 grid gap-2">
+      </m.dl>
+      <m.div className="mt-6 grid gap-2" {...step(2)}>
         <Link to="/bookings" className="btn-primary">
           View my bookings
         </Link>
         <button type="button" className="btn-ghost" onClick={onAgain}>
           Book more tickets
         </button>
-      </div>
-    </section>
+      </m.div>
+    </m.section>
   )
 }
 
@@ -96,7 +129,7 @@ export default function EventDetailPage() {
   const blocked = bookingBlockReason(e, now)
 
   return (
-    <main className="pb-28 lg:pb-16">
+    <main className="fade-in pb-28 lg:pb-16">
       <div className="mx-auto max-w-7xl px-0 sm:px-6 sm:pt-6">
         <div className="relative aspect-[16/10] overflow-hidden bg-ink sm:aspect-[21/8] sm:rounded-[6px]">
           <img
@@ -115,7 +148,7 @@ export default function EventDetailPage() {
             ← All events
           </Link>
           <h1 className="mt-3 font-display text-5xl leading-[0.95] font-black sm:text-6xl">{e.name}</h1>
-          <dl className="mt-8 grid sm:grid-cols-2 sm:gap-x-8">
+          <Reveal as="dl" className="mt-8 grid sm:grid-cols-2 sm:gap-x-8" delay={0.1}>
             <Detail label="When">
               {formatLongDate(e.starts_at)}, {formatTime(e.starts_at)}
             </Detail>
@@ -130,7 +163,7 @@ export default function EventDetailPage() {
             <Detail label="Ticket price">
               <span className="tabular">{formatRupees(e.ticket_price)}</span>
             </Detail>
-          </dl>
+          </Reveal>
           <p className="mt-6 max-w-prose text-sm text-muted">
             Tickets are general admission. You can cancel a booking from My bookings any time before the event starts.
           </p>

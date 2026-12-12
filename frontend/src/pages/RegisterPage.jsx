@@ -35,7 +35,7 @@ export default function RegisterPage() {
     setBusy(true)
     try {
       await register(form.name.trim(), form.email.trim(), form.password)
-      navigate('/', { replace: true })
+      navigate('/', { replace: true, viewTransition: true })
     } catch (err) {
       setErrors(err.fieldErrors ?? {})
       setFormError(err.message)
@@ -47,7 +47,7 @@ export default function RegisterPage() {
     <AuthLayout image="/images/theatre-2.webp" heading="Create account">
       <p className="mt-2 text-muted">
         Already have one?{' '}
-        <Link to="/login" className="font-semibold text-ink underline decoration-marigold decoration-2 underline-offset-4">
+        <Link to="/login" viewTransition className="font-semibold text-ink underline decoration-marigold decoration-2 underline-offset-4">
           Log in
         </Link>
       </p>

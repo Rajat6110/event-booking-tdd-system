@@ -1,4 +1,6 @@
+import { LazyMotion, MotionConfig } from 'motion/react'
 import { createBrowserRouter, Outlet, RouterProvider } from 'react-router'
+import Intro from './components/Intro'
 import Navbar from './components/Navbar'
 import { AdminRoute, ProtectedRoute } from './components/RouteGuards'
 import { AuthProvider } from './context/AuthContext'
@@ -22,6 +24,8 @@ function AppShell() {
   )
 }
 
+const loadMotionFeatures = () => import('./lib/motionFeatures').then((mod) => mod.default)
+
 const router = createBrowserRouter([
   { path: '/login', element: <LoginPage /> },
   { path: '/register', element: <RegisterPage /> },
@@ -43,8 +47,14 @@ const router = createBrowserRouter([
 
 export default function App() {
   return (
-    <AuthProvider>
-      <RouterProvider router={router} />
-    </AuthProvider>
+    <LazyMotion features={loadMotionFeatures} strict>
+      <MotionConfig reducedMotion="user">
+        <AuthProvider>
+          <Intro>
+            <RouterProvider router={router} />
+          </Intro>
+        </AuthProvider>
+      </MotionConfig>
+    </LazyMotion>
   )
 }

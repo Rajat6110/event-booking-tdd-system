@@ -26,7 +26,7 @@ export default function LoginPage() {
     setError(null)
     try {
       await login(form.email.trim(), form.password)
-      navigate(location.state?.from ?? '/', { replace: true })
+      navigate(location.state?.from ?? '/', { replace: true, viewTransition: true })
     } catch (err) {
       setError(err.message)
       setBusy(false)
@@ -37,7 +37,7 @@ export default function LoginPage() {
     <AuthLayout image="/images/concert-1.webp" heading="Log in">
       <p className="mt-2 text-muted">
         New here?{' '}
-        <Link to="/register" className="font-semibold text-ink underline decoration-marigold decoration-2 underline-offset-4">
+        <Link to="/register" viewTransition className="font-semibold text-ink underline decoration-marigold decoration-2 underline-offset-4">
           Create an account
         </Link>
       </p>

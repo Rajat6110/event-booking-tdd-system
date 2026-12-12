@@ -1,3 +1,4 @@
+import { AnimatePresence, m } from 'motion/react'
 import { useCallback, useState } from 'react'
 import { addSeats, createEvent, deleteEvent, listEvents, updateEvent } from '../api/events'
 import FormField from '../components/FormField'
@@ -8,6 +9,7 @@ import { useAsync } from '../hooks/useAsync'
 import { formatLongDate, formatTime } from '../lib/dates'
 import { BLANK_EVENT, eventPayload, formFromEvent, validateEvent } from '../lib/eventForm'
 import { CATEGORY_LABELS } from '../lib/images'
+import { EASE_OUT } from '../lib/motion'
 import { formatRupees } from '../lib/money'
 
 function EventForm({ editing, onSaved, onCancelEdit }) {
@@ -37,7 +39,7 @@ function EventForm({ editing, onSaved, onCancelEdit }) {
   }
 
   return (
-    <form onSubmit={submit} noValidate className="booking-panel space-y-4" aria-labelledby="event-form-title">
+    <form onSubmit={submit} noValidate className="booking-panel fade-in space-y-4" aria-labelledby="event-form-title">
       <h2 id="event-form-title" className="font-display text-3xl font-extrabold">
         {editing ? 'Edit event' : 'New event'}
       </h2>
@@ -159,13 +161,16 @@ export default function AdminPage() {
   const [editing, setEditing] = useState(null)
   const [dialog, setDialog] = useState(null) // { kind: 'seats' | 'delete', event }
   const [toast, setToast] = useState(null)
+  const [flashId, setFlashId] = useState(null)
   const clearToast = useCallback(() => setToast(null), [])
   const closeDialog = useCallback(() => setDialog(null), [])
 
-  const replace = (saved) =>
+  const replace = (saved) => {
+    setFlashId(saved.id)
     events.setData((list) =>
       [...list.filter((e) => e.id !== saved.id), saved].sort((a, b) => new Date(a.starts_at) - new Date(b.starts_at)),
     )
+  }
 
   const saved = (event, wasEdit) => {
     replace(event)
@@ -187,7 +192,7 @@ export default function AdminPage() {
           ) : events.data.length === 0 ? (
             <EmptyState title="No upcoming events">Create the first one with the form.</EmptyState>
           ) : (
-            <div className="overflow-x-auto rounded-[6px] bg-card shadow-sm">
+            <div className="fade-in overflow-x-auto rounded-[6px] bg-card shadow-sm">
               <table className="data-table w-full min-w-[640px] text-sm">
                 <thead>
                   <tr>
@@ -199,8 +204,16 @@ export default function AdminPage() {
                   </tr>
                 </thead>
                 <tbody>
+                  <AnimatePresence initial={false}>
                   {events.data.map((e) => (
-                    <tr key={e.id} className={editing?.id === e.id ? 'bg-marigold/10' : ''}>
+                    <m.tr
+                      key={e.id}
+                      layout="position"
+                      exit={{ opacity: 0, x: -16, transition: { duration: 0.22 } }}
+                      transition={{ layout: { duration: 0.35, ease: EASE_OUT } }}
+                      className={`transition-colors ${editing?.id === e.id ? 'bg-marigold/10' : ''} ${flashId === e.id ? 'row-flash' : ''}`}
+                      onAnimationEnd={() => flashId === e.id && setFlashId(null)}
+                    >
                       <td>
                         <p className="font-semibold">{e.name}</p>
                         <p className="text-xs text-muted">
@@ -228,8 +241,9 @@ export default function AdminPage() {
                           </button>
                         </div>
                       </td>
-                    </tr>
+                    </m.tr>
                   ))}
+                  </AnimatePresence>
                 </tbody>
               </table>
             </div>
@@ -241,8 +255,10 @@ export default function AdminPage() {
         </aside>
       </div>
 
+      <AnimatePresence>
       {dialog?.kind === 'seats' && (
         <AddSeatsDialog
+          key={`seats-${dialog.event.id}`}
           event={dialog.event}
           onClose={closeDialog}
           onDone={(event, added) => {
@@ -254,6 +270,7 @@ export default function AdminPage() {
       )}
       {dialog?.kind === 'delete' && (
         <DeleteDialog
+          key={`delete-${dialog.event.id}`}
           event={dialog.event}
           onClose={closeDialog}
           onDone={() => {
@@ -264,6 +281,7 @@ export default function AdminPage() {
           }}
         />
       )}
+      </AnimatePresence>
       <Toast message={toast} onDone={clearToast} />
     </main>
   )

@@ -10,6 +10,8 @@ export default function BookingPanel({ event, now, onBook }) {
   const [value, setValue] = useState('1')
   const [submitting, setSubmitting] = useState(false)
   const [serverError, setServerError] = useState(null)
+  // The total rolls up when tickets go up and down when they go down.
+  const [direction, setDirection] = useState('roll-up')
   const inputId = useId()
   const messageId = useId()
 
@@ -20,6 +22,7 @@ export default function BookingPanel({ event, now, onBook }) {
   const current = Number.parseInt(value, 10)
 
   const change = (next) => {
+    setDirection(Number(next) < current ? 'roll-down' : 'roll-up')
     setValue(String(next))
     setServerError(null)
   }
@@ -90,7 +93,7 @@ export default function BookingPanel({ event, now, onBook }) {
           <div className="mt-4 flex items-baseline justify-between border-t border-line pt-4">
             <p className="text-sm text-muted">Total</p>
             <p data-testid="booking-total" className="tabular text-2xl font-semibold" aria-live="polite">
-              <span key={tickets ?? 'none'} className="roll-in inline-block">
+              <span key={tickets ?? 'none'} className={`${direction} inline-block`}>
                 {tickets ? formatRupees(totalPaise(event.ticket_price, tickets)) : '—'}
               </span>
             </p>

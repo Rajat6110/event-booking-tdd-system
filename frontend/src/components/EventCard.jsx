@@ -8,13 +8,13 @@ export const FEW_SEATS = 20
 
 // The signature element: an event as a paper ticket, with a perforated stub
 // holding the date, price and the Book action.
-export default function EventCard({ event, now, index = 0 }) {
+export default function EventCard({ event, now }) {
   const blocked = bookingBlockReason(event, now)
   const when = dateParts(event.starts_at)
   const fewLeft = !blocked && event.seats_available <= FEW_SEATS
 
   return (
-    <article className="stub-card group reveal" style={{ '--i': index }}>
+    <article className="stub-card group w-full">
       <Link to={`/events/${event.id}`} viewTransition tabIndex={-1} aria-hidden="true" className="stub-media">
         <img
           src={imageForEvent(event)}

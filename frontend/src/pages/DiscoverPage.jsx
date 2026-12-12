@@ -1,7 +1,8 @@
 import { useState } from 'react'
 import { Link } from 'react-router'
 import { listEvents, searchEvents } from '../api/events'
-import EventCard from '../components/EventCard'
+import EventGrid from '../components/EventGrid'
+import Reveal from '../components/Reveal'
 import Filters from '../components/Filters'
 import { CardSkeletons, EmptyState, ErrorState } from '../components/States'
 import { useAsync } from '../hooks/useAsync'
@@ -12,10 +13,10 @@ import { EMPTY_FILTERS, filterProblem, hasFilters, toSearchParams } from '../lib
 import { imageForEvent } from '../lib/images'
 import { formatRupees } from '../lib/money'
 
-function Hero({ event }) {
+function Hero({ event, loading }) {
   const image = event ? imageForEvent(event) : '/images/concert-2.webp'
   return (
-    <section className="relative isolate overflow-hidden bg-ink text-paper">
+    <section className="relative isolate flex min-h-[460px] items-center overflow-hidden bg-ink text-paper lg:min-h-[560px]">
       <img
         src={image}
         alt=""
@@ -23,8 +24,8 @@ function Hero({ event }) {
         className="hero-media absolute inset-0 -z-10 h-full w-full object-cover opacity-70"
       />
       <div className="absolute inset-0 -z-10 bg-gradient-to-r from-ink via-ink/70 to-ink/10" />
-      <div className="mx-auto max-w-7xl px-4 pt-20 pb-16 sm:px-6 lg:pt-28 lg:pb-24">
-        {event ? (
+      <div className="mx-auto w-full max-w-7xl px-4 py-16 sm:px-6 lg:py-24">
+        {loading ? null : event ? (
           <>
             <p className="hero-meta text-sm font-semibold text-marigold">Up next</p>
             <h1 className="mt-3 max-w-3xl font-display text-6xl leading-[0.92] font-black sm:text-7xl lg:text-8xl">
@@ -76,20 +77,20 @@ export default function DiscoverPage() {
 
   return (
     <>
-      <Hero event={heroEvent} />
+      <Hero event={heroEvent} loading={featured.status === 'loading'} />
       <main id="main" className="mx-auto max-w-7xl px-4 py-12 sm:px-6">
-        <div className="flex flex-wrap items-end justify-between gap-4">
+        <Reveal className="flex flex-wrap items-end justify-between gap-4">
           <h2 className="font-display text-4xl font-extrabold sm:text-5xl">What’s on</h2>
           {hasFilters(filters) && (
             <button type="button" className="btn-ghost" onClick={() => setFilters(EMPTY_FILTERS)}>
               Clear filters
             </button>
           )}
-        </div>
+        </Reveal>
 
-        <div className="mt-6">
+        <Reveal className="mt-6" delay={0.08}>
           <Filters value={filters} onChange={setFilters} />
-        </div>
+        </Reveal>
 
         <div className="mt-8">
           {problem ? (
@@ -114,16 +115,12 @@ export default function DiscoverPage() {
                 : 'New events appear here as soon as they are announced.'}
             </EmptyState>
           ) : (
-            <>
+            <div className="fade-in">
               <p className="mb-4 text-sm text-muted" aria-live="polite">
                 {count === 1 ? '1 event' : `${count} events`}, soonest first
               </p>
-              <div className={`grid gap-6 sm:grid-cols-2 lg:grid-cols-3 ${results.status === 'loading' ? 'opacity-60' : ''}`}>
-                {results.data.map((event, i) => (
-                  <EventCard key={event.id} event={event} now={now} index={i} />
-                ))}
-              </div>
-            </>
+              <EventGrid events={results.data} now={now} dimmed={results.status === 'loading'} />
+            </div>
           )}
         </div>
       </main>
