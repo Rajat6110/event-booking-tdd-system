@@ -1,18 +1,18 @@
 import { useState } from 'react'
-import { Link, Navigate, useLocation, useNavigate } from 'react-router'
+import { Link, Navigate, useLocation } from 'react-router'
 import FormField from '../components/FormField'
 import { useAuth } from '../context/AuthContext'
 import AuthLayout from './AuthLayout'
 
 export default function LoginPage() {
   const { user, login, notice } = useAuth()
-  const navigate = useNavigate()
   const location = useLocation()
   const [form, setForm] = useState({ email: '', password: '' })
   const [error, setError] = useState(null)
   const [busy, setBusy] = useState(false)
 
-  if (user) return <Navigate to="/" replace />
+  // Once logged in, go back to the page that asked for a login, or Discover.
+  if (user) return <Navigate to={location.state?.from ?? '/'} replace />
 
   const update = (field) => (e) => setForm({ ...form, [field]: e.target.value })
 
@@ -26,7 +26,6 @@ export default function LoginPage() {
     setError(null)
     try {
       await login(form.email.trim(), form.password)
-      navigate(location.state?.from ?? '/', { replace: true, viewTransition: true })
     } catch (err) {
       setError(err.message)
       setBusy(false)

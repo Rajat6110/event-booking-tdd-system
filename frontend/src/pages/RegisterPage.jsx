@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Link, Navigate, useNavigate } from 'react-router'
+import { Link, Navigate } from 'react-router'
 import FormField from '../components/FormField'
 import { useAuth } from '../context/AuthContext'
 import AuthLayout from './AuthLayout'
@@ -16,7 +16,6 @@ function check({ name, email, password }) {
 
 export default function RegisterPage() {
   const { user, register } = useAuth()
-  const navigate = useNavigate()
   const [form, setForm] = useState({ name: '', email: '', password: '' })
   const [errors, setErrors] = useState({})
   const [formError, setFormError] = useState(null)
@@ -35,7 +34,6 @@ export default function RegisterPage() {
     setBusy(true)
     try {
       await register(form.name.trim(), form.email.trim(), form.password)
-      navigate('/', { replace: true, viewTransition: true })
     } catch (err) {
       setErrors(err.fieldErrors ?? {})
       setFormError(err.message)
