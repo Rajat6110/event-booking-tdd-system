@@ -13,5 +13,10 @@ export default defineConfig({
     environment: 'jsdom',
     setupFiles: ['./src/test/setup.js'],
     css: false,
+    include: ['src/**/*.test.{js,jsx}'], // e2e/ is run by Playwright instead
+    coverage: {
+      include: ['src/**'],
+      exclude: ['src/**/*.test.*', 'src/test/**'],
+    },
   },
 })

@@ -3,13 +3,14 @@ import { render } from '@testing-library/react'
 import { MemoryRouter, Route, Routes } from 'react-router'
 import { AuthContext } from '../context/AuthContext'
 
-export function renderWithAuth(ui, { user = null, route = '/', path = '*', extraRoutes = null } = {}) {
+export function renderWithAuth(ui, { user = null, route = '/', path = '*', extraRoutes = null, auth: overrides = {} } = {}) {
   const auth = {
     user,
     status: 'ready',
     login: async () => {},
     register: async () => {},
     logout: () => {},
+    ...overrides,
   }
   return render(
     <AuthContext.Provider value={auth}>

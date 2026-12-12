@@ -16,6 +16,22 @@ window.matchMedia = vi.fn((query) => ({
   removeListener: () => {},
 }))
 
+// jsdom has no IntersectionObserver; treat everything as already in view so
+// scroll reveals show their content in tests.
+globalThis.IntersectionObserver = class {
+  constructor(callback) {
+    this.callback = callback
+  }
+  observe(target) {
+    this.callback([{ isIntersecting: true, intersectionRatio: 1, target }], this)
+  }
+  unobserve() {}
+  disconnect() {}
+  takeRecords() {
+    return []
+  }
+}
+
 afterEach(() => {
   cleanup()
   localStorage.clear()
