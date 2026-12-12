@@ -114,7 +114,8 @@ export default function EventDetailPage() {
   if (event.status === 'error') {
     return (
       <main className="mx-auto max-w-3xl px-4 py-16 sm:px-6">
-        {event.error.status === 404 ? (
+        {/* 404: no such event. 422: the id in the address is not a number. */}
+        {event.error.status === 404 || event.error.status === 422 ? (
           <EmptyState title="Event not found" action={<Link to="/" className="btn-primary">Browse events</Link>}>
             It may have been removed by the organiser.
           </EmptyState>

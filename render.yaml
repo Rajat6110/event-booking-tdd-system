@@ -1,0 +1,22 @@
+# Render Blueprint: one free web service that runs the API and serves the
+# React app. Free instances sleep after 15 idle minutes and start with an
+# empty disk, so the demo data is recreated on every start.
+services:
+  - type: web
+    name: stub-event-booking
+    runtime: docker
+    plan: free
+    region: singapore
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /api/health
+    envVars:
+      - key: JWT_SECRET_KEY
+        generateValue: true
+      - key: DATABASE_URL
+        value: sqlite:////tmp/tickets.db
+      - key: ADMIN_NAME
+        value: Demo Admin
+      - key: ADMIN_EMAIL
+        sync: false
+      - key: ADMIN_PASSWORD
+        sync: false

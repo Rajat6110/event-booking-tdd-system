@@ -17,6 +17,7 @@ coverage.xml
 # Node
 node_modules/
 dist/
+coverage/
 
 # Editors and OS
 .vscode/
