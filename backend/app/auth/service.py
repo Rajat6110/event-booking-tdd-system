@@ -28,3 +28,15 @@ def login(db: Session, data: LoginRequest) -> tuple[str, User]:
     if user is None or not verify_password(data.password, user.hashed_password):
         raise UnauthorizedError(BAD_LOGIN)
     return create_access_token(str(user.id)), user
+
+
+def create_admin_user(db: Session, name: str, email: str, password: str) -> User:
+    email = email.lower()
+    if db.scalar(select(User).where(User.email == email)) is not None:
+        raise ConflictError(EMAIL_TAKEN)
+
+    admin = User(name=name, email=email, hashed_password=hash_password(password), role="admin")
+    db.add(admin)
+    db.commit()
+    db.refresh(admin)
+    return admin
