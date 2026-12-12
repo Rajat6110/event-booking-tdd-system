@@ -39,3 +39,12 @@ def update_event(
     _admin: User = Depends(require_admin),
 ):
     return service.update_event(db, event_id, data)
+
+
+@router.delete("/{event_id}", status_code=status.HTTP_204_NO_CONTENT)
+def delete_event(
+    event_id: int,
+    db: Session = Depends(get_db),
+    _admin: User = Depends(require_admin),
+):
+    service.delete_event(db, event_id)
