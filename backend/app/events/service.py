@@ -37,6 +37,9 @@ def get_event(db: Session, event_id: int) -> Event:
 
 def update_event(db: Session, event_id: int, data: EventCreate) -> Event:
     event = get_event(db, event_id)
+    clash = select(Event).where(Event.event_code == data.event_code, Event.id != event_id)
+    if db.scalar(clash) is not None:
+        raise ConflictError(CODE_TAKEN)
     for field, value in data.model_dump().items():
         setattr(event, field, value)
     db.commit()
