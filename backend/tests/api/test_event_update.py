@@ -42,3 +42,27 @@ def test_update_uses_the_same_validation_as_create(client, admin_headers, make_e
     )
 
     assert response.status_code == 422
+
+
+def test_normal_user_cannot_update_events(client, register_and_login, make_event):
+    event = make_event()
+
+    response = client.put(
+        f"/api/events/{event.id}", json=update_payload(), headers=register_and_login()["headers"]
+    )
+
+    assert response.status_code == 403
+
+
+def test_updating_requires_login(client, make_event):
+    event = make_event()
+
+    response = client.put(f"/api/events/{event.id}", json=update_payload())
+
+    assert response.status_code == 401
+
+
+def test_updating_a_missing_event_returns_404(client, admin_headers):
+    response = client.put("/api/events/999", json=update_payload(), headers=admin_headers)
+
+    assert response.status_code == 404
