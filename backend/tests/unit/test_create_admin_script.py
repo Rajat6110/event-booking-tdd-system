@@ -36,8 +36,10 @@ def test_script_creates_an_admin_in_the_database(tmp_path):
 
     assert result.returncode == 0, result.stderr
     assert "Admin created: root@example.com" in result.stdout
-    with Session(create_db_engine(db_url)) as db:
+    engine = create_db_engine(db_url)
+    with Session(engine) as db:
         admin = db.scalar(select(User).where(User.email == "root@example.com"))
+    engine.dispose()
     assert admin.role == "admin"
 
 
