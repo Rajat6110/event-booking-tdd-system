@@ -2,6 +2,8 @@
 
 from datetime import datetime, timedelta
 
+import pytest
+
 from app.core.time import utc_now
 
 EVENTS_URL = "/api/events"
@@ -75,3 +77,51 @@ def test_duplicate_check_ignores_case_and_spaces(client, admin_headers):
     response = client.post(EVENTS_URL, json=event_payload(event_code=" rock24"), headers=admin_headers)
 
     assert response.status_code == 409
+
+
+def _past():
+    return (utc_now() - timedelta(minutes=1)).isoformat()
+
+
+@pytest.mark.parametrize(
+    "overrides",
+    [
+        {"name": ""},
+        {"name": "   "},
+        {"venue": ""},
+        {"event_code": "  "},
+        {"category": "opera"},
+        {"ticket_price": "-1.00"},
+        {"ticket_price": "199.999"},
+        {"seats_available": -1},
+        {"seats_available": 2.5},
+        {"starts_at": "2030-01-10T19:30:00"},
+        {"starts_at": _past()},
+    ],
+    ids=[
+        "empty-name",
+        "blank-name",
+        "empty-venue",
+        "blank-code",
+        "unknown-category",
+        "negative-price",
+        "price-with-3-decimals",
+        "negative-seats",
+        "decimal-seats",
+        "start-without-timezone",
+        "start-in-the-past",
+    ],
+)
+def test_invalid_event_returns_422(client, admin_headers, overrides):
+    response = client.post(EVENTS_URL, json=event_payload(**overrides), headers=admin_headers)
+
+    assert response.status_code == 422
+
+
+@pytest.mark.parametrize("category", ["concert", "conference", "sports", "theatre"])
+def test_every_allowed_category_is_accepted(client, admin_headers, category):
+    response = client.post(
+        EVENTS_URL, json=event_payload(category=category, event_code=category), headers=admin_headers
+    )
+
+    assert response.status_code == 201
