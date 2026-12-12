@@ -66,3 +66,25 @@ def test_updating_a_missing_event_returns_404(client, admin_headers):
     response = client.put("/api/events/999", json=update_payload(), headers=admin_headers)
 
     assert response.status_code == 404
+
+
+def test_changing_to_another_events_code_returns_409(client, admin_headers, make_event):
+    make_event(event_code="TAKEN1")
+    event = make_event(event_code="MINE01")
+
+    response = client.put(
+        f"/api/events/{event.id}", json=update_payload(event_code="taken1 "), headers=admin_headers
+    )
+
+    assert response.status_code == 409
+    assert response.json() == {"detail": "Event code already exists"}
+
+
+def test_keeping_its_own_code_is_allowed(client, admin_headers, make_event):
+    event = make_event(event_code="MINE01")
+
+    response = client.put(
+        f"/api/events/{event.id}", json=update_payload(event_code="mine01"), headers=admin_headers
+    )
+
+    assert response.status_code == 200
