@@ -1,5 +1,7 @@
 # Stub: Event Ticket Booking System
 
+[![CI](https://github.com/Rajat6110/event-booking-tdd-system/actions/workflows/ci.yml/badge.svg)](https://github.com/Rajat6110/event-booking-tdd-system/actions/workflows/ci.yml)
+
 A full-stack ticket booking app for concerts, conferences, sports and theatre, built with strict test-driven development (Red → Green → Refactor).
 
 Fans register, browse and search upcoming events, book tickets and cancel them until the event starts. Admins create, edit and delete events and add seats. The backend enforces every rule, including concurrency: two people can't buy the last seat, and a booking can't be cancelled twice.
@@ -186,6 +188,19 @@ The app deploys as one Render web service from `render.yaml`. The Docker image b
 3. Deploy. The health check is `/api/health`.
 
 It runs on Render's free plan, so it sleeps after 15 idle minutes (the first request takes about a minute), and the SQLite file starts empty on every start. `scripts/seed_demo.py` runs on each start to recreate the admin and the demo events, so the demo always opens with clean data, and bookings made there don't last.
+
+### CI/CD
+
+Every push to `main` and every pull request runs [`.github/workflows/ci.yml`](.github/workflows/ci.yml) on GitHub Actions:
+
+| Job | What it runs |
+|---|---|
+| Backend tests | `pytest` with branch coverage |
+| Frontend | `oxlint`, Vitest with coverage, production build |
+| End-to-end | Playwright against the real backend serving the built app (after the two jobs above pass) |
+| Docker | builds the same image Render deploys |
+
+Render auto-deploys `main` only after these checks pass (`autoDeployTrigger: checksPass` in `render.yaml`), so a failing commit never reaches the live demo.
 
 Live demo: **https://stub-event-booking-bsdm.onrender.com**. If it has been idle, the first page load takes about a minute while the service wakes up.
 
