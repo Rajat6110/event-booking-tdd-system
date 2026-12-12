@@ -34,3 +34,38 @@ def test_deleting_requires_login(client, make_event):
     response = client.delete(f"/api/events/{event.id}")
 
     assert response.status_code == 401
+
+
+def _book_one(client, register_and_login, event):
+    headers = register_and_login()["headers"]
+    return client.post(f"/api/events/{event.id}/book", json={"tickets": 1}, headers=headers).json()
+
+
+def test_event_with_confirmed_bookings_cannot_be_deleted(
+    client, admin_headers, register_and_login, make_event
+):
+    event = make_event()
+    _book_one(client, register_and_login, event)
+
+    response = client.delete(f"/api/events/{event.id}", headers=admin_headers)
+
+    assert response.status_code == 409
+    assert response.json() == {"detail": "Event has confirmed bookings and cannot be deleted"}
+    assert client.get(f"/api/events/{event.id}", headers=admin_headers).status_code == 200
+
+
+def test_event_with_only_cancelled_bookings_can_be_deleted(
+    client, admin_headers, register_and_login, make_event, db_session
+):
+    from sqlalchemy import update
+
+    from app.bookings.models import Booking
+
+    event = make_event()
+    _book_one(client, register_and_login, event)
+    db_session.execute(update(Booking).values(status="cancelled"))
+    db_session.commit()
+
+    response = client.delete(f"/api/events/{event.id}", headers=admin_headers)
+
+    assert response.status_code == 204
