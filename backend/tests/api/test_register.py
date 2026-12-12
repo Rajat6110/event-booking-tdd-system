@@ -1,0 +1,21 @@
+"""POST /api/auth/register creates a normal user account."""
+
+REGISTER_URL = "/api/auth/register"
+
+
+def _payload(**overrides):
+    data = {"name": "Asha", "email": "asha@example.com", "password": "s3cret-pass"}
+    data.update(overrides)
+    return data
+
+
+def test_register_returns_201_and_the_user_without_password(client):
+    response = client.post(REGISTER_URL, json=_payload())
+
+    assert response.status_code == 201
+    body = response.json()
+    assert body["id"] > 0
+    assert body["name"] == "Asha"
+    assert body["email"] == "asha@example.com"
+    assert "password" not in body
+    assert "hashed_password" not in body
