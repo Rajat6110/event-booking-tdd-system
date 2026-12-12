@@ -4,6 +4,7 @@ import { bookEvent, getEvent } from '../api/events'
 import BookingPanel from '../components/BookingPanel'
 import { EmptyState, ErrorState } from '../components/States'
 import { useAsync } from '../hooks/useAsync'
+import { useNow } from '../hooks/useNow'
 import { formatLongDate, formatTime } from '../lib/dates'
 import { bookingBlockReason } from '../lib/eventStatus'
 import { CATEGORY_LABELS, imageForEvent } from '../lib/images'
@@ -49,7 +50,8 @@ function Detail({ label, children }) {
 
 export default function EventDetailPage() {
   const { id } = useParams()
-  const event = useAsync(() => getEvent(id), [id])
+  const event = useAsync(() => getEvent(id), id)
+  const now = useNow()
   const [booking, setBooking] = useState(null)
   const { setData } = event
 
@@ -91,7 +93,6 @@ export default function EventDetailPage() {
   }
 
   const e = event.data
-  const now = new Date()
   const blocked = bookingBlockReason(e, now)
 
   return (

@@ -5,6 +5,7 @@ import BookingCard from '../components/BookingCard'
 import { EmptyState, ErrorState, RowSkeletons } from '../components/States'
 import Toast from '../components/Toast'
 import { useAsync } from '../hooks/useAsync'
+import { useNow } from '../hooks/useNow'
 
 const VIEWS = [
   ['all', 'All'],
@@ -13,11 +14,11 @@ const VIEWS = [
 ]
 
 export default function MyBookingsPage() {
-  const bookings = useAsync(() => myBookings(), [])
+  const bookings = useAsync(myBookings)
   const [view, setView] = useState('all')
   const [toast, setToast] = useState(null)
   const clearToast = useCallback(() => setToast(null), [])
-  const now = new Date()
+  const now = useNow()
 
   const cancel = async (booking) => {
     const updated = await cancelBooking(booking.id)

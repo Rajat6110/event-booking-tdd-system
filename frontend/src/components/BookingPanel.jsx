@@ -6,7 +6,7 @@ const ticketWord = (n) => (n === 1 ? 'ticket' : 'tickets')
 
 // Choose a quantity, see the total, book. Every rule is checked here first so
 // the Book button is never live for a request the backend would refuse.
-export default function BookingPanel({ event, now = new Date(), onBook }) {
+export default function BookingPanel({ event, now, onBook }) {
   const [value, setValue] = useState('1')
   const [submitting, setSubmitting] = useState(false)
   const [serverError, setServerError] = useState(null)

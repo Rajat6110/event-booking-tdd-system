@@ -2,25 +2,15 @@ import { useState } from 'react'
 import { Link } from 'react-router'
 import { listEvents, searchEvents } from '../api/events'
 import EventCard from '../components/EventCard'
-import Filters, { EMPTY_FILTERS, filterProblem, hasFilters } from '../components/Filters'
+import Filters from '../components/Filters'
 import { CardSkeletons, EmptyState, ErrorState } from '../components/States'
 import { useAsync } from '../hooks/useAsync'
 import { useDebounced } from '../hooks/useDebounced'
-import { endOfLocalDay, formatLongDate, formatTime, startOfLocalDay } from '../lib/dates'
+import { useNow } from '../hooks/useNow'
+import { formatLongDate, formatTime } from '../lib/dates'
+import { EMPTY_FILTERS, filterProblem, hasFilters, toSearchParams } from '../lib/filters'
 import { imageForEvent } from '../lib/images'
 import { formatRupees } from '../lib/money'
-
-function toParams(f) {
-  return {
-    name: f.name.trim(),
-    venue: f.venue.trim(),
-    category: f.category,
-    date_from: f.date_from && startOfLocalDay(f.date_from),
-    date_to: f.date_to && endOfLocalDay(f.date_to),
-    min_price: f.min_price,
-    max_price: f.max_price,
-  }
-}
 
 function Hero({ event }) {
   const image = event ? imageForEvent(event) : '/images/concert-2.webp'
@@ -78,13 +68,10 @@ export default function DiscoverPage() {
   const problem = filterProblem(settled)
   const key = JSON.stringify(settled)
 
-  const featured = useAsync(() => listEvents(), [])
-  const results = useAsync(
-    () => (problem ? Promise.resolve(null) : searchEvents(toParams(settled))),
-    [key],
-  )
+  const featured = useAsync(listEvents)
+  const results = useAsync(() => (problem ? Promise.resolve(null) : searchEvents(toSearchParams(settled))), key)
   const heroEvent = featured.data?.find((e) => e.seats_available > 0) ?? featured.data?.[0]
-  const now = new Date()
+  const now = useNow()
   const count = results.data?.length ?? 0
 
   return (

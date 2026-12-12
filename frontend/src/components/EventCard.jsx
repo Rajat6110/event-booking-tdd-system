@@ -8,7 +8,7 @@ export const FEW_SEATS = 20
 
 // The signature element: an event as a paper ticket, with a perforated stub
 // holding the date, price and the Book action.
-export default function EventCard({ event, now = new Date(), index = 0 }) {
+export default function EventCard({ event, now, index = 0 }) {
   const blocked = bookingBlockReason(event, now)
   const when = dateParts(event.starts_at)
   const fewLeft = !blocked && event.seats_available <= FEW_SEATS

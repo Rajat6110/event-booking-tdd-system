@@ -5,7 +5,7 @@ import { imageForEvent } from '../lib/images'
 import { formatRupees } from '../lib/money'
 
 // One booking drawn as a ticket stub. Cancel asks for a second click first.
-export default function BookingCard({ booking, now = new Date(), onCancel }) {
+export default function BookingCard({ booking, now, onCancel }) {
   const [confirming, setConfirming] = useState(false)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState(null)
