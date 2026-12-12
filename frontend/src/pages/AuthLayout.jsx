@@ -7,7 +7,7 @@ export default function AuthLayout({ image, heading, children }) {
         <div className="absolute inset-0 bg-gradient-to-t from-ink via-ink/30 to-transparent" />
         <div className="absolute inset-x-0 bottom-0 p-12 text-paper">
           <p className="font-display text-7xl leading-[0.9] font-black">
-            <span className="hero-line"><span style={{ '--i': 0 }}>Your seat</span></span>
+            <span className="hero-line"><span style={{ '--i': 0 }}>Your seat</span></span>{' '}
             <span className="hero-line"><span style={{ '--i': 1 }}>is waiting.</span></span>
           </p>
           <p className="hero-meta mt-4 max-w-sm text-paper/80">

@@ -28,7 +28,8 @@ function Hero({ event, loading }) {
         {loading ? null : event ? (
           <>
             <p className="hero-meta text-sm font-semibold text-marigold">Up next</p>
-            <h1 className="mt-3 max-w-3xl font-display text-6xl leading-[0.92] font-black sm:text-7xl lg:text-8xl">
+            {/* aria-label: the split lines would otherwise read as "RagasLive" */}
+            <h1 aria-label={event.name} className="mt-3 max-w-3xl font-display text-6xl leading-[0.92] font-black sm:text-7xl lg:text-8xl">
               {event.name.split(' ').reduce((lines, word) => {
                 const last = lines[lines.length - 1]
                 if (last && (last + ' ' + word).length <= 14) lines[lines.length - 1] = `${last} ${word}`
@@ -53,7 +54,7 @@ function Hero({ event, loading }) {
             </div>
           </>
         ) : (
-          <h1 className="max-w-3xl font-display text-6xl leading-[0.92] font-black sm:text-7xl">
+          <h1 aria-label="Find your next night out." className="max-w-3xl font-display text-6xl leading-[0.92] font-black sm:text-7xl">
             <span className="hero-line"><span>Find your next</span></span>
             <span className="hero-line"><span style={{ '--i': 1 }}>night out.</span></span>
           </h1>
