@@ -8,6 +8,7 @@ from fastapi.responses import JSONResponse
 from app.auth.router import router as auth_router
 from app.core.database import Base, engine
 from app.core.errors import AppError
+from app.events.router import router as events_router
 
 
 @asynccontextmanager
@@ -21,6 +22,7 @@ async def lifespan(_app: FastAPI):
 
 app = FastAPI(title="Event Ticket Booking API", lifespan=lifespan)
 app.include_router(auth_router)
+app.include_router(events_router)
 
 
 @app.exception_handler(AppError)
