@@ -4,9 +4,9 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from app.auth.models import User
-from app.auth.schemas import UserCreate
+from app.auth.schemas import LoginRequest, UserCreate
 from app.core.errors import ConflictError
-from app.core.security import hash_password
+from app.core.security import create_access_token, hash_password
 
 EMAIL_TAKEN = "Email is already registered"
 
@@ -20,3 +20,8 @@ def register_user(db: Session, data: UserCreate) -> User:
     db.commit()
     db.refresh(user)
     return user
+
+
+def login(db: Session, data: LoginRequest) -> tuple[str, User]:
+    user = db.scalar(select(User).where(User.email == data.email))
+    return create_access_token(str(user.id)), user
