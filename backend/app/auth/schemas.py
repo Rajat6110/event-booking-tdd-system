@@ -1,12 +1,16 @@
 """Request and response shapes for authentication."""
 
-from pydantic import BaseModel, ConfigDict, EmailStr, field_validator
+from typing import Annotated
+
+from pydantic import BaseModel, ConfigDict, EmailStr, StringConstraints, field_validator
+
+MIN_PASSWORD_LENGTH = 8
 
 
 class UserCreate(BaseModel):
-    name: str
+    name: Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=100)]
     email: EmailStr
-    password: str
+    password: Annotated[str, StringConstraints(min_length=MIN_PASSWORD_LENGTH)]
 
     @field_validator("email")
     @classmethod
