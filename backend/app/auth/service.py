@@ -12,15 +12,20 @@ EMAIL_TAKEN = "Email is already registered"
 BAD_LOGIN = "Incorrect email or password"
 
 
-def register_user(db: Session, data: UserCreate) -> User:
-    if db.scalar(select(User).where(User.email == data.email)) is not None:
+def _create_user(db: Session, name: str, email: str, password: str, role: str) -> User:
+    if db.scalar(select(User).where(User.email == email)) is not None:
         raise ConflictError(EMAIL_TAKEN)
 
-    user = User(name=data.name, email=data.email, hashed_password=hash_password(data.password))
+    user = User(name=name, email=email, hashed_password=hash_password(password), role=role)
     db.add(user)
     db.commit()
     db.refresh(user)
     return user
+
+
+def register_user(db: Session, data: UserCreate) -> User:
+    """Public sign-up. Always a normal user: the role is never taken from the request."""
+    return _create_user(db, data.name, data.email, data.password, role="user")
 
 
 def login(db: Session, data: LoginRequest) -> tuple[str, User]:
@@ -31,12 +36,5 @@ def login(db: Session, data: LoginRequest) -> tuple[str, User]:
 
 
 def create_admin_user(db: Session, name: str, email: str, password: str) -> User:
-    email = email.lower()
-    if db.scalar(select(User).where(User.email == email)) is not None:
-        raise ConflictError(EMAIL_TAKEN)
-
-    admin = User(name=name, email=email, hashed_password=hash_password(password), role="admin")
-    db.add(admin)
-    db.commit()
-    db.refresh(admin)
-    return admin
+    """The only way to make an admin. Used by scripts/create_admin.py, never by an endpoint."""
+    return _create_user(db, name, email.lower(), password, role="admin")
