@@ -11,6 +11,16 @@ from app.events.models import Event
 from app.events.service import get_event
 
 
+EVENT_STARTED = "Event has already started"
+ALREADY_CANCELLED = "Booking is already cancelled"
+
+
+def _ensure_not_started(event: Event) -> None:
+    """Booking and cancelling are only allowed while now < starts_at."""
+    if event.starts_at <= utc_now():
+        raise ConflictError(EVENT_STARTED)
+
+
 def _take_seats(db: Session, event: Event, tickets: int) -> None:
     """Subtract seats with ONE conditional UPDATE, or raise ConflictError.
 
@@ -29,11 +39,43 @@ def _take_seats(db: Session, event: Event, tickets: int) -> None:
         raise ConflictError(f"Not enough seats: only {event.seats_available} left")
 
 
+def _give_back_seats(db: Session, event_id: int, tickets: int) -> None:
+    """Add seats back in the database, so simultaneous changes cannot be lost."""
+    db.execute(
+        update(Event)
+        .where(Event.id == event_id)
+        .values(seats_available=Event.seats_available + tickets)
+    )
+
+
+def _mark_cancelled(db: Session, booking: Booking) -> None:
+    """Flip confirmed -> cancelled with ONE conditional UPDATE, or raise ConflictError.
+
+    Of two simultaneous cancels, only one can change the row.
+    """
+    flipped = db.execute(
+        update(Booking)
+        .where(Booking.id == booking.id, Booking.status == BookingStatus.CONFIRMED)
+        .values(status=BookingStatus.CANCELLED, cancelled_at=utc_now())
+    )
+    if flipped.rowcount == 0:
+        db.rollback()
+        raise ConflictError(ALREADY_CANCELLED)
+
+
+def _get_own_booking(db: Session, user: User, booking_id: int) -> Booking:
+    booking = db.get(Booking, booking_id)
+    if booking is None:
+        raise NotFoundError("Booking not found")
+    if booking.user_id != user.id:
+        raise ForbiddenError("You can only cancel your own bookings")
+    return booking
+
+
 def book_tickets(db: Session, user: User, event_id: int, tickets: int) -> Booking:
     """Book tickets for a user. The seat change and the booking are saved together."""
     event = get_event(db, event_id)
-    if event.starts_at <= utc_now():
-        raise ConflictError("Event has already started")
+    _ensure_not_started(event)
     _take_seats(db, event, tickets)
     booking = Booking(
         user_id=user.id,
@@ -60,30 +102,16 @@ def list_my_bookings(db: Session, user: User) -> list[Booking]:
 
 
 def cancel_booking(db: Session, user: User, booking_id: int) -> Booking:
-    booking = db.get(Booking, booking_id)
-    if booking is None:
-        raise NotFoundError("Booking not found")
-    if booking.user_id != user.id:
-        raise ForbiddenError("You can only cancel your own bookings")
+    """Cancel the user's own booking before the event starts, and give the seats back.
+
+    The status change and the seat change are saved together.
+    """
+    booking = _get_own_booking(db, user, booking_id)
     if booking.status == BookingStatus.CANCELLED:
-        raise ConflictError("Booking is already cancelled")
-    if booking.event.starts_at <= utc_now():
-        raise ConflictError("Event has already started")
-    # Flip the status with ONE conditional UPDATE, so only one of two
-    # simultaneous cancels can succeed. Seats are given back only if it did.
-    flipped = db.execute(
-        update(Booking)
-        .where(Booking.id == booking.id, Booking.status == BookingStatus.CONFIRMED)
-        .values(status=BookingStatus.CANCELLED, cancelled_at=utc_now())
-    )
-    if flipped.rowcount == 0:
-        db.rollback()
-        raise ConflictError("Booking is already cancelled")
-    db.execute(
-        update(Event)
-        .where(Event.id == booking.event_id)
-        .values(seats_available=Event.seats_available + booking.tickets)
-    )
+        raise ConflictError(ALREADY_CANCELLED)
+    _ensure_not_started(booking.event)
+    _mark_cancelled(db, booking)
+    _give_back_seats(db, booking.event_id, booking.tickets)
     db.commit()
     db.refresh(booking)
     return booking
