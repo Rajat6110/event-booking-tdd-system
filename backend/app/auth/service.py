@@ -5,10 +5,11 @@ from sqlalchemy.orm import Session
 
 from app.auth.models import User
 from app.auth.schemas import LoginRequest, UserCreate
-from app.core.errors import ConflictError
-from app.core.security import create_access_token, hash_password
+from app.core.errors import ConflictError, UnauthorizedError
+from app.core.security import create_access_token, hash_password, verify_password
 
 EMAIL_TAKEN = "Email is already registered"
+BAD_LOGIN = "Incorrect email or password"
 
 
 def register_user(db: Session, data: UserCreate) -> User:
@@ -24,4 +25,6 @@ def register_user(db: Session, data: UserCreate) -> User:
 
 def login(db: Session, data: LoginRequest) -> tuple[str, User]:
     user = db.scalar(select(User).where(User.email == data.email))
+    if user is None or not verify_password(data.password, user.hashed_password):
+        raise UnauthorizedError(BAD_LOGIN)
     return create_access_token(str(user.id)), user

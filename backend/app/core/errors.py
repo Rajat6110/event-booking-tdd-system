@@ -16,3 +16,9 @@ class ConflictError(AppError):
     """The request clashes with existing data, e.g. a duplicate email."""
 
     status_code = 409
+
+
+class UnauthorizedError(AppError):
+    """The caller is not logged in, or their login details are wrong."""
+
+    status_code = 401
