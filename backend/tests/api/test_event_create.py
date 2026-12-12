@@ -51,3 +51,27 @@ def test_creating_an_event_requires_login(client):
     response = client.post(EVENTS_URL, json=event_payload())
 
     assert response.status_code == 401
+
+
+def test_duplicate_event_code_returns_409_with_a_clear_message(client, admin_headers):
+    client.post(EVENTS_URL, json=event_payload(), headers=admin_headers)
+
+    response = client.post(EVENTS_URL, json=event_payload(name="Other"), headers=admin_headers)
+
+    assert response.status_code == 409
+    assert response.json() == {"detail": "Event code already exists"}
+
+
+def test_event_codes_are_trimmed_and_uppercased(client, admin_headers):
+    response = client.post(EVENTS_URL, json=event_payload(event_code="  rock24 "), headers=admin_headers)
+
+    assert response.status_code == 201
+    assert response.json()["event_code"] == "ROCK24"
+
+
+def test_duplicate_check_ignores_case_and_spaces(client, admin_headers):
+    client.post(EVENTS_URL, json=event_payload(event_code="ROCK24"), headers=admin_headers)
+
+    response = client.post(EVENTS_URL, json=event_payload(event_code=" rock24"), headers=admin_headers)
+
+    assert response.status_code == 409
