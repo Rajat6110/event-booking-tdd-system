@@ -80,3 +80,39 @@ def admin_headers(client, db_session):
         "/api/auth/login", json={"email": "root@example.com", "password": "adm1n-pass"}
     ).json()
     return {"Authorization": f"Bearer {login['access_token']}"}
+
+
+@pytest.fixture
+def make_event(db_session):
+    """Puts an event straight into the test database, skipping the API.
+
+    Useful for set-ups the API forbids on purpose, such as events in the past.
+    `starts_in` is a timedelta from now (negative means it already started).
+    """
+    from datetime import timedelta
+    from decimal import Decimal
+
+    from app.core.time import utc_now
+    from app.events.models import Event
+
+    counter = {"n": 0}
+
+    def _make_event(starts_in=timedelta(days=30), **overrides):
+        counter["n"] += 1
+        data = {
+            "event_code": f"EVT{counter['n']}",
+            "name": f"Event {counter['n']}",
+            "venue": "City Arena",
+            "category": "concert",
+            "starts_at": utc_now() + starts_in,
+            "ticket_price": Decimal("100.00"),
+            "seats_available": 50,
+        }
+        data.update(overrides)
+        event = Event(**data)
+        db_session.add(event)
+        db_session.commit()
+        db_session.refresh(event)
+        return event
+
+    return _make_event
