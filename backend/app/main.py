@@ -15,6 +15,8 @@ async def lifespan(_app: FastAPI):
     # Create any missing tables when the server starts.
     Base.metadata.create_all(engine)
     yield
+    # Close pooled database connections when the server shuts down.
+    engine.dispose()
 
 
 app = FastAPI(title="Event Ticket Booking API", lifespan=lifespan)
