@@ -28,7 +28,10 @@ class Booking(Base):
 
     id: Mapped[int] = mapped_column(primary_key=True)
     user_id: Mapped[int] = mapped_column(ForeignKey("users.id"), index=True)
-    event_id: Mapped[int] = mapped_column(ForeignKey("events.id"), index=True)
+    # ON DELETE CASCADE: when an event row is deleted, the database deletes its
+    # bookings in the same statement, so no booking can point at a missing event.
+    # The service only allows this when every booking is cancelled.
+    event_id: Mapped[int] = mapped_column(ForeignKey("events.id", ondelete="CASCADE"), index=True)
     tickets: Mapped[int]
     # The price per ticket at the moment of booking. Later price changes do
     # not affect bookings that were already made.

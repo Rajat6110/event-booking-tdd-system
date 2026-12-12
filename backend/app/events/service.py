@@ -1,6 +1,6 @@
 """Business rules for events."""
 
-from sqlalchemy import delete, exists, select, update
+from sqlalchemy import exists, select, update
 from sqlalchemy.orm import Session
 
 from app.bookings.models import Booking, BookingStatus
@@ -60,8 +60,8 @@ def delete_event(db: Session, event_id: int) -> None:
     )
     if db.scalar(select(has_confirmed)):
         raise ConflictError("Event has confirmed bookings and cannot be deleted")
-    # Only cancelled bookings are left; they go with the event.
-    db.execute(delete(Booking).where(Booking.event_id == event_id))
+    # Only cancelled bookings (if any) are left. The check above and this delete
+    # run in one transaction; the database cascade removes the cancelled bookings.
     db.delete(event)
     db.commit()
 
