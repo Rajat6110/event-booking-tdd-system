@@ -37,3 +37,17 @@ def test_admin_creates_an_event_and_gets_every_field_back(client, admin_headers)
     assert datetime.fromisoformat(body["starts_at"]) == datetime.fromisoformat(payload["starts_at"])
     assert body["ticket_price"] == "199.99"
     assert body["seats_available"] == 100
+
+
+def test_normal_user_cannot_create_events(client, register_and_login):
+    headers = register_and_login()["headers"]
+
+    response = client.post(EVENTS_URL, json=event_payload(), headers=headers)
+
+    assert response.status_code == 403
+
+
+def test_creating_an_event_requires_login(client):
+    response = client.post(EVENTS_URL, json=event_payload())
+
+    assert response.status_code == 401
