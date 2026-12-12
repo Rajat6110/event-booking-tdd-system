@@ -68,3 +68,15 @@ def register_and_login(client):
         return login
 
     return _register_and_login
+
+
+@pytest.fixture
+def admin_headers(client, db_session):
+    """Authorization headers for an admin made the only allowed way: create_admin_user."""
+    from app.auth.service import create_admin_user
+
+    create_admin_user(db_session, name="Root", email="root@example.com", password="adm1n-pass")
+    login = client.post(
+        "/api/auth/login", json={"email": "root@example.com", "password": "adm1n-pass"}
+    ).json()
+    return {"Authorization": f"Bearer {login['access_token']}"}
