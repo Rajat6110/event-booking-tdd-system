@@ -28,3 +28,20 @@ def test_login_with_correct_details_returns_a_jwt_and_the_user(client):
     )
     assert claims["sub"] == str(user["id"])
     assert "exp" in claims
+
+
+def test_wrong_password_returns_401(client):
+    _register(client)
+
+    response = client.post(LOGIN_URL, json={"email": "asha@example.com", "password": "wrong-pass"})
+
+    assert response.status_code == 401
+    assert response.json() == {"detail": "Incorrect email or password"}
+
+
+def test_unknown_email_returns_the_same_401_as_a_wrong_password(client):
+    # The same message for both, so attackers cannot discover which emails exist.
+    response = client.post(LOGIN_URL, json={"email": "nobody@example.com", "password": "s3cret-pass"})
+
+    assert response.status_code == 401
+    assert response.json() == {"detail": "Incorrect email or password"}
