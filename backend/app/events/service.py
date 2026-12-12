@@ -33,3 +33,12 @@ def get_event(db: Session, event_id: int) -> Event:
     if event is None:
         raise NotFoundError("Event not found")
     return event
+
+
+def update_event(db: Session, event_id: int, data: EventCreate) -> Event:
+    event = get_event(db, event_id)
+    for field, value in data.model_dump().items():
+        setattr(event, field, value)
+    db.commit()
+    db.refresh(event)
+    return event
