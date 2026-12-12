@@ -8,5 +8,5 @@ pydantic-settings==2.16.4
 
 # Testing
 pytest==9.2.0
-httpx==0.29.0
+httpx2==2.18.1
 pytest-cov==7.1.0
