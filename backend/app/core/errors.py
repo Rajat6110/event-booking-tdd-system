@@ -22,3 +22,9 @@ class UnauthorizedError(AppError):
     """The caller is not logged in, or their login details are wrong."""
 
     status_code = 401
+
+
+class ForbiddenError(AppError):
+    """The caller is logged in but not allowed to do this."""
+
+    status_code = 403

@@ -6,7 +6,7 @@ from sqlalchemy.orm import Session
 
 from app.auth.models import User
 from app.core.database import get_db
-from app.core.errors import UnauthorizedError
+from app.core.errors import ForbiddenError, UnauthorizedError
 from app.core.security import INVALID_TOKEN, decode_access_token
 
 _bearer = HTTPBearer()
@@ -22,3 +22,10 @@ def get_current_user(
     if user is None:
         raise UnauthorizedError(INVALID_TOKEN)
     return user
+
+
+def require_admin(current_user: User = Depends(get_current_user)) -> User:
+    """Must be an admin. Runs get_current_user first, so no token is still 401."""
+    if current_user.role != "admin":
+        raise ForbiddenError("Admin access required")
+    return current_user
