@@ -2,12 +2,16 @@
 
 from datetime import datetime
 from decimal import Decimal
+from typing import Annotated
 
-from pydantic import BaseModel, ConfigDict
+from pydantic import AfterValidator, BaseModel, ConfigDict
+
+# "rock24 " and "ROCK24" are the same event code.
+EventCode = Annotated[str, AfterValidator(lambda code: code.strip().upper())]
 
 
 class EventCreate(BaseModel):
-    event_code: str
+    event_code: EventCode
     name: str
     venue: str
     category: str
