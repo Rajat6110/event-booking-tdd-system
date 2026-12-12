@@ -1,6 +1,6 @@
 """Business rules for events."""
 
-from sqlalchemy import select
+from sqlalchemy import select, update
 from sqlalchemy.orm import Session
 
 from app.core.errors import ConflictError, NotFoundError
@@ -56,3 +56,17 @@ def update_event(db: Session, event_id: int, data: EventCreate) -> Event:
 def delete_event(db: Session, event_id: int) -> None:
     db.delete(get_event(db, event_id))
     db.commit()
+
+
+def add_seats(db: Session, event_id: int, seats: int) -> Event:
+    event = get_event(db, event_id)
+    # One UPDATE that adds in the database, so two admins adding seats at the
+    # same moment cannot overwrite each other's change.
+    db.execute(
+        update(Event)
+        .where(Event.id == event_id)
+        .values(seats_available=Event.seats_available + seats)
+    )
+    db.commit()
+    db.refresh(event)
+    return event

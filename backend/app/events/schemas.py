@@ -4,7 +4,15 @@ from datetime import datetime
 from decimal import Decimal
 from typing import Annotated, Literal
 
-from pydantic import AwareDatetime, BaseModel, ConfigDict, Field, StringConstraints, field_validator
+from pydantic import (
+    AwareDatetime,
+    BaseModel,
+    ConfigDict,
+    Field,
+    StrictInt,
+    StringConstraints,
+    field_validator,
+)
 
 from app.core.time import utc_now
 
@@ -47,3 +55,8 @@ class EventOut(BaseModel):
     starts_at: datetime
     ticket_price: Decimal
     seats_available: int
+
+
+class AddSeatsRequest(BaseModel):
+    # Strict: "50", 2.5 and true are rejected instead of being quietly converted.
+    seats: Annotated[StrictInt, Field(gt=0)]
