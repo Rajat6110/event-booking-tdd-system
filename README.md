@@ -166,7 +166,7 @@ frontend/
     pages/       Login, Register, Discover, EventDetail, MyBookings, Admin
     lib/         money (paise maths), dates, booking rules, filters, form rules
   e2e/           Playwright tests
-docs/            test report and screenshots
+docs/            test report, screenshots, and phases/ (plan and log for every phase)
 prompts/         AI session transcript
 Dockerfile, render.yaml   one-service deployment
 ```
@@ -175,7 +175,7 @@ Each backend feature has the same layers: the router only handles HTTP, the serv
 
 ## How it was built
 
-Every feature followed Red → Green → Refactor, and the commit history shows it: a `test: ... (red)` commit with failing tests, a `feat: ... (green)` commit that makes them pass, then a `refactor:` commit when the code needed tidying. The history has 36 red commits, 36 green commits and 13 refactor commits. Tests were only ever reported as failing or passing after an actual run.
+Every feature followed Red → Green → Refactor, and the commit history shows it: a `test: ... (red)` commit with failing tests, a `feat: ... (green)` commit that makes them pass, then a `refactor:` commit when the code needed tidying. The history has 36 red commits, 36 green commits and 13 refactor commits. Tests were only ever reported as failing or passing after an actual run. The plan and the full red/green log for every phase are in [`docs/phases/`](docs/phases/).
 
 ## Deployment
 
