@@ -5,7 +5,7 @@ import os
 # Test settings must be in place before the app is imported, because the app
 # reads its settings at import time. The in-memory URL keeps tests from
 # creating a real tickets.db; every test then gets its own file database below.
-os.environ["JWT_SECRET_KEY"] = "test-secret-key"
+os.environ["JWT_SECRET_KEY"] = "test-secret-key-that-is-at-least-32-bytes-long"
 os.environ["DATABASE_URL"] = "sqlite://"
 
 import pytest  # noqa: E402
