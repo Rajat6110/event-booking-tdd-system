@@ -1,5 +1,7 @@
 """POST /api/auth/register creates a normal user account."""
 
+import pytest
+
 REGISTER_URL = "/api/auth/register"
 
 
@@ -36,3 +38,29 @@ def test_duplicate_email_check_ignores_case(client):
     response = client.post(REGISTER_URL, json=_payload(email="ASHA@Example.com"))
 
     assert response.status_code == 409
+
+
+@pytest.mark.parametrize(
+    "overrides",
+    [
+        {"email": "not-an-email"},
+        {"password": "short7!"},  # 7 characters; at least 8 are required
+        {"name": ""},
+        {"name": "   "},
+    ],
+    ids=["bad-email", "short-password", "empty-name", "blank-name"],
+)
+def test_invalid_input_returns_422(client, overrides):
+    response = client.post(REGISTER_URL, json=_payload(**overrides))
+
+    assert response.status_code == 422
+
+
+@pytest.mark.parametrize("missing", ["name", "email", "password"])
+def test_missing_field_returns_422(client, missing):
+    payload = _payload()
+    del payload[missing]
+
+    response = client.post(REGISTER_URL, json=payload)
+
+    assert response.status_code == 422
