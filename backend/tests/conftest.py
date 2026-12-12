@@ -4,7 +4,7 @@ import pytest
 from fastapi.testclient import TestClient
 from sqlalchemy.orm import sessionmaker
 
-from app.core.database import create_db_engine
+from app.core.database import Base, create_db_engine
 from app.main import app
 
 
@@ -23,6 +23,7 @@ def db_session(tmp_path):
     including when several connections use it at once.
     """
     engine = create_db_engine(f"sqlite:///{tmp_path / 'test.db'}")
+    Base.metadata.create_all(engine)
     session = sessionmaker(bind=engine)()
     try:
         yield session
