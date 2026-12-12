@@ -1,7 +1,11 @@
 """Database connection helpers shared by the whole backend."""
 
+from collections.abc import Iterator
+
 from sqlalchemy import Engine, create_engine, event
-from sqlalchemy.orm import DeclarativeBase
+from sqlalchemy.orm import DeclarativeBase, Session, sessionmaker
+
+from app.core.config import settings
 
 
 class Base(DeclarativeBase):
@@ -23,3 +27,16 @@ def create_db_engine(database_url: str) -> Engine:
         cursor.close()
 
     return engine
+
+
+engine = create_db_engine(settings.database_url)
+SessionLocal = sessionmaker(bind=engine)
+
+
+def get_db() -> Iterator[Session]:
+    """FastAPI dependency: one database session per request, always closed."""
+    session = SessionLocal()
+    try:
+        yield session
+    finally:
+        session.close()
