@@ -6,7 +6,7 @@ from sqlalchemy.orm import Session
 from app.core.errors import ConflictError, NotFoundError
 from app.core.time import utc_now
 from app.events.models import Event
-from app.events.schemas import EventCreate
+from app.events.schemas import EventCreate, EventSearch
 
 CODE_TAKEN = "Event code already exists"
 
@@ -32,8 +32,7 @@ def create_event(db: Session, data: EventCreate) -> Event:
 
 def list_upcoming_events(db: Session) -> list[Event]:
     """Events that have not started yet, soonest first."""
-    query = select(Event).where(Event.starts_at > utc_now()).order_by(Event.starts_at)
-    return list(db.scalars(query))
+    return search_events(db, EventSearch())
 
 
 def get_event(db: Session, event_id: int) -> Event:
@@ -70,3 +69,29 @@ def add_seats(db: Session, event_id: int, seats: int) -> Event:
     db.commit()
     db.refresh(event)
     return event
+
+
+def _contains(column, text: str):
+    """Case-insensitive "contains", treating % and _ in the text literally."""
+    escaped = text.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_")
+    return column.ilike(f"%{escaped}%", escape="\\")
+
+
+def search_events(db: Session, filters: EventSearch) -> list[Event]:
+    """Upcoming events, soonest first, narrowed by each filter that was given."""
+    query = select(Event).where(Event.starts_at > utc_now()).order_by(Event.starts_at)
+    if filters.name:
+        query = query.where(_contains(Event.name, filters.name))
+    if filters.venue:
+        query = query.where(_contains(Event.venue, filters.venue))
+    if filters.category:
+        query = query.where(_contains(Event.category, filters.category))
+    if filters.date_from:
+        query = query.where(Event.starts_at >= filters.date_from)
+    if filters.date_to:
+        query = query.where(Event.starts_at <= filters.date_to)
+    if filters.min_price is not None:
+        query = query.where(Event.ticket_price >= filters.min_price)
+    if filters.max_price is not None:
+        query = query.where(Event.ticket_price <= filters.max_price)
+    return list(db.scalars(query))

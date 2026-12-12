@@ -12,6 +12,7 @@ from pydantic import (
     StrictInt,
     StringConstraints,
     field_validator,
+    model_validator,
 )
 
 from app.core.time import utc_now
@@ -60,3 +61,23 @@ class EventOut(BaseModel):
 class AddSeatsRequest(BaseModel):
     # Strict: "50", 2.5 and true are rejected instead of being quietly converted.
     seats: Annotated[StrictInt, Field(gt=0)]
+
+
+class EventSearch(BaseModel):
+    """Query parameters for GET /api/events/search. Every filter is optional."""
+
+    name: str | None = None
+    venue: str | None = None
+    category: str | None = None
+    date_from: AwareDatetime | None = None
+    date_to: AwareDatetime | None = None
+    min_price: Price | None = None
+    max_price: Price | None = None
+
+    @model_validator(mode="after")
+    def ranges_must_be_in_order(self):
+        if self.date_from and self.date_to and self.date_from > self.date_to:
+            raise ValueError("date_from must not be after date_to")
+        if self.min_price is not None and self.max_price is not None and self.min_price > self.max_price:
+            raise ValueError("min_price must not be above max_price")
+        return self

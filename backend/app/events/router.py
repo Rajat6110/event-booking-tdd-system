@@ -1,12 +1,14 @@
 """HTTP endpoints for events. Thin: they only call the service."""
 
-from fastapi import APIRouter, Depends, status
+from typing import Annotated
+
+from fastapi import APIRouter, Depends, Query, status
 from sqlalchemy.orm import Session
 
 from app.core.database import get_db
 from app.core.dependencies import get_current_user, require_admin
 from app.events import service
-from app.events.schemas import AddSeatsRequest, EventCreate, EventOut
+from app.events.schemas import AddSeatsRequest, EventCreate, EventOut, EventSearch
 
 router = APIRouter(prefix="/api/events", tags=["events"])
 
@@ -26,6 +28,13 @@ def create_event(data: EventCreate, db: Session = Depends(get_db)):
 @router.get("", response_model=list[EventOut], dependencies=LOGGED_IN)
 def list_events(db: Session = Depends(get_db)):
     return service.list_upcoming_events(db)
+
+
+# Must be declared before "/{event_id}". FastAPI tries routes in order, and
+# would otherwise read "search" as an event id and answer 422.
+@router.get("/search", response_model=list[EventOut], dependencies=LOGGED_IN)
+def search_events(filters: Annotated[EventSearch, Query()], db: Session = Depends(get_db)):
+    return service.search_events(db, filters)
 
 
 @router.get("/{event_id}", response_model=EventOut, dependencies=LOGGED_IN)
