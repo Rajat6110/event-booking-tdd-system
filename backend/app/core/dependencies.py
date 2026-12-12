@@ -6,7 +6,8 @@ from sqlalchemy.orm import Session
 
 from app.auth.models import User
 from app.core.database import get_db
-from app.core.security import decode_access_token
+from app.core.errors import UnauthorizedError
+from app.core.security import INVALID_TOKEN, decode_access_token
 
 _bearer = HTTPBearer()
 
@@ -17,4 +18,7 @@ def get_current_user(
 ) -> User:
     """Must be logged in: turns the Bearer token into the matching user."""
     user_id = decode_access_token(credentials.credentials)
-    return db.get(User, int(user_id))
+    user = db.get(User, int(user_id))
+    if user is None:
+        raise UnauthorizedError(INVALID_TOKEN)
+    return user
