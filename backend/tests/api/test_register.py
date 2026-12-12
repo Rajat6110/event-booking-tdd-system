@@ -64,3 +64,10 @@ def test_missing_field_returns_422(client, missing):
     response = client.post(REGISTER_URL, json=payload)
 
     assert response.status_code == 422
+
+
+def test_new_users_always_get_role_user_even_if_they_ask_for_admin(client):
+    response = client.post(REGISTER_URL, json=_payload(role="admin"))
+
+    assert response.status_code == 201
+    assert response.json()["role"] == "user"
