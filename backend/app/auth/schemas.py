@@ -2,21 +2,18 @@
 
 from typing import Annotated
 
-from pydantic import BaseModel, ConfigDict, EmailStr, StringConstraints, field_validator
+from pydantic import AfterValidator, BaseModel, ConfigDict, EmailStr, StringConstraints
 
 MIN_PASSWORD_LENGTH = 8
+
+# Emails are compared case-insensitively, so they are always lowercased on the way in.
+LowercaseEmail = Annotated[EmailStr, AfterValidator(str.lower)]
 
 
 class UserCreate(BaseModel):
     name: Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=100)]
-    email: EmailStr
+    email: LowercaseEmail
     password: Annotated[str, StringConstraints(min_length=MIN_PASSWORD_LENGTH)]
-
-    @field_validator("email")
-    @classmethod
-    def lowercase_email(cls, value: str) -> str:
-        # Emails are compared case-insensitively, so store them lowercased.
-        return value.lower()
 
 
 class UserOut(BaseModel):
@@ -31,13 +28,8 @@ class UserOut(BaseModel):
 
 
 class LoginRequest(BaseModel):
-    email: EmailStr
+    email: LowercaseEmail
     password: str
-
-    @field_validator("email")
-    @classmethod
-    def lowercase_email(cls, value: str) -> str:
-        return value.lower()
 
 
 class TokenResponse(BaseModel):
