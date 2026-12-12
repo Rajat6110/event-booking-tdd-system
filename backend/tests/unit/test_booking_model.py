@@ -4,6 +4,7 @@ from datetime import timedelta
 from decimal import Decimal
 
 import pytest
+from sqlalchemy import func, select, text
 from sqlalchemy.exc import IntegrityError
 
 from app.auth.models import User
@@ -53,3 +54,17 @@ def test_database_rejects_invalid_bookings(db_session, user, make_event, overrid
 
     with pytest.raises(IntegrityError):
         db_session.commit()
+
+
+def test_deleting_an_event_row_cascades_to_its_bookings_in_the_database(db_session, user, make_event):
+    event, other_event = make_event(), make_event()
+    db_session.add_all([_booking(user, event), _booking(user, other_event)])
+    db_session.commit()
+
+    # Plain SQL, no ORM: proves the cascade is a database rule (ON DELETE CASCADE).
+    db_session.execute(text("DELETE FROM events WHERE id = :id"), {"id": event.id})
+    db_session.commit()
+
+    remaining = db_session.scalars(select(Booking.event_id)).all()
+    assert remaining == [other_event.id]
+    assert db_session.scalar(select(func.count()).select_from(Booking)) == 1
