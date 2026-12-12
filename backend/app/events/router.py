@@ -5,7 +5,7 @@ from sqlalchemy.orm import Session
 
 from app.auth.models import User
 from app.core.database import get_db
-from app.core.dependencies import require_admin
+from app.core.dependencies import get_current_user, require_admin
 from app.events import service
 from app.events.schemas import EventCreate, EventOut
 
@@ -19,3 +19,8 @@ def create_event(
     _admin: User = Depends(require_admin),
 ):
     return service.create_event(db, data)
+
+
+@router.get("", response_model=list[EventOut])
+def list_events(db: Session = Depends(get_db), _user: User = Depends(get_current_user)):
+    return service.list_upcoming_events(db)

@@ -4,6 +4,7 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from app.core.errors import ConflictError
+from app.core.time import utc_now
 from app.events.models import Event
 from app.events.schemas import EventCreate
 
@@ -19,3 +20,9 @@ def create_event(db: Session, data: EventCreate) -> Event:
     db.commit()
     db.refresh(event)
     return event
+
+
+def list_upcoming_events(db: Session) -> list[Event]:
+    """Events that have not started yet, soonest first."""
+    query = select(Event).where(Event.starts_at > utc_now()).order_by(Event.starts_at)
+    return list(db.scalars(query))
