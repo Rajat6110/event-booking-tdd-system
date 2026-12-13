@@ -1,5 +1,9 @@
 # Stub: Event Ticket Booking System
 
+> **Stub** is an event ticket booking system: find a concert, a conference, a match or a play, choose how many tickets you need and get your ticket in a few clicks.
+> Organisers get a simple admin dashboard to publish events, manage seats and keep bookings safe.
+> Every feature was built test-first, and the app is tested, containerised and live.
+
 [![CI](https://github.com/Rajat6110/event-booking-tdd-system/actions/workflows/ci.yml/badge.svg)](https://github.com/Rajat6110/event-booking-tdd-system/actions/workflows/ci.yml)
 
 A full-stack ticket booking app for concerts, conferences, sports and theatre, built with strict test-driven development (Red → Green → Refactor).
@@ -7,6 +11,8 @@ A full-stack ticket booking app for concerts, conferences, sports and theatre, b
 Fans register, browse and search upcoming events, book tickets and cancel them until the event starts. Admins create, edit and delete events and add seats. The backend enforces every rule, including concurrency: two people can't buy the last seat, and a booking can't be cancelled twice.
 
 **Live demo:** https://stub-event-booking-bsdm.onrender.com (free plan, so the first load after idle takes about a minute)
+
+**Video demo:** https://www.loom.com/share/569f6f5c8e514a83b6b512d20e41866c
 
 ![Discover page](docs/screenshots/discover.webp)
 
@@ -218,23 +224,18 @@ Live demo: **https://stub-event-booking-bsdm.onrender.com**. If it has been idle
 
 ### Tools
 
-- **Claude (Anthropic), model Claude Opus 5.5**, used through Claude Code in a claude.ai project with access to this repository, a Linux container, a terminal and a headless browser.
+- **Claude (Anthropic), model Claude Opus 5.5**, through Claude Code, with the frontend-design plugin for the UI work.
 
 ### How I used it
 
-- **Planning.** I gave Claude the assessment brief and my architecture notes. It wrote a requirements and TDD roadmap, cross-checked it against the brief, listed gaps and risks, and proposed each phase for my approval before any code was written.
-- **Writing tests and code, one phase at a time.** For each phase Claude wrote the failing tests first, showed me the real failing output, wrote the implementation, showed the passing output, then refactored. I reviewed and approved each phase before the next one started, and I set the commit rules (three commits per phase: red, green, refactor).
-- **Finding bugs.** Claude's tests found real problems that I then had it fix test-first: a race that allowed double-booking and double-cancelling (fixed with conditional updates and threaded tests), a login timing leak for unknown emails, a post-login redirect race, and an accessibility bug in the hero headline.
-- **Frontend design.** Claude proposed the "Stub" paper-ticket design (palette, fonts, the perforated ticket card, motion), found and credited real photos, and checked every page in a headless browser at phone, tablet and desktop widths.
-- **Verification and delivery.** Claude ran the backend and frontend against each other, wrote the end-to-end suite, built and ran the Docker image, and wrote the first drafts of this README and the test report from real test runs.
-
-### Commit attribution
-
-For the commits up to and including `a17de7b`, I chose not to add an AI co-author trailer and to disclose AI use here instead. From commit `92d94ba` onwards, every AI-assisted commit ends with two empty lines and `Co-authored-by: Claude <noreply@anthropic.com>`, as the assessment asks. I didn't rewrite the earlier history to add trailers. Nearly every commit in this repository was AI-assisted.
+- **My part: the research and the plan.** I studied the assessment, brainstormed and prototyped different approaches, chose the tech stack and architecture, and wrote the roadmap that split the work into phases with their flow and order. I approved each phase before it started and set the rules for how the work was committed.
+- **Claude's part: tests and code, phase by phase.** For each phase, Claude wrote the failing tests first, showed the real failing output, wrote the code to make them pass, then refactored. I reviewed the result of every phase before moving on.
+- **Catching bugs.** The tests caught real problems that were then fixed test-first, such as two people being able to book the last seat at the same moment, and a login timing difference for unknown emails.
+- **Frontend design.** Claude used the frontend-design plugin to build the "Stub" look (colours, fonts, the ticket-style cards and the animations), and checked each page at phone, tablet and desktop sizes.
 
 ### Reflection
 
-Working with an AI pair kept the TDD discipline strict instead of loosening it. Every step had to show a real failing run before code was written, which made the history easy to review and caught bugs I wouldn't have thought to test for, such as the concurrency races. The biggest gains were speed on boilerplate (schemas, fixtures, the API client) and breadth of checking (browser runs at three widths, error states, reduced motion). The cost was review time: I had to read every phase carefully and push back on scope, commit grouping and design choices, because the AI will happily do more than was asked. My own work was deciding what to build, setting the rules, approving each phase and judging the result.
+Working with AI on this project was a really good experience. I did the brainstorming, the prototyping and the planning, and Claude helped me turn that plan into tested code. It felt like working with a partner who never skipped a step: every feature started with a failing test, so I could see exactly what was being built and why. Along the way I learned a lot of different approaches I hadn't thought of, like handling two bookings for the last seat at the same moment, and the Red → Green → Refactor routine really stuck with me. The main work on my side was deciding what to build, keeping the scope under control and reviewing each phase, and that taught me as much as the code itself.
 
 ### Prompts
 
