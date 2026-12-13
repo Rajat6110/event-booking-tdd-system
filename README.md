@@ -43,6 +43,8 @@ Fans register, browse and search upcoming events, book tickets and cancel them u
 - My bookings: every booking with its status. Cancel is offered only for confirmed bookings of events that haven't started.
 
 **For admins**
+- Admin Creds : email - 'admin@stub.com' and password - 'admin'
+
 - Create, edit and delete events, and add seats, with field-level validation messages.
 - An event with confirmed bookings can't be deleted. Cancelled bookings are removed with it.
 - Normal users never see the admin link, and the admin page sends them back to Discover. The backend refuses admin calls from them with 403.
